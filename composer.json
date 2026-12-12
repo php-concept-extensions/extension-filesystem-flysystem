@@ -1,6 +1,6 @@
 {
     "name": "php-concept/extension-filesystem-flysystem",
-    "description": "Concept Filesystem extension — Flysystem operators via named registry and default binding",
+    "description": "Concept Filesystem extension — Flysystem adapters via named registry, operators built from them",
     "type": "library",
     "license": "MIT",
     "autoload": {

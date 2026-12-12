@@ -6,22 +6,23 @@ use Concept\Extensions\FilesystemFlysystem\FilesystemFlysystemServiceProvider;
 use Concept\Extensions\FilesystemFlysystem\FilesystemRegistry;
 use InvalidArgumentException;
 use League\Container\Container;
+use League\Flysystem\FilesystemAdapter;
 use League\Flysystem\FilesystemOperator;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 final class FilesystemFlysystemServiceProviderTest extends TestCase
 {
-    public function testRegisterBindsDefaultOperatorAndRegistry(): void
+    public function testRegisterBindsDefaultOperatorRegistryAndAdapters(): void
     {
-        $local = $this->createMock(FilesystemOperator::class);
-        $private = $this->createMock(FilesystemOperator::class);
+        $localAdapter = $this->createMock(FilesystemAdapter::class);
+        $privateAdapter = $this->createMock(FilesystemAdapter::class);
 
         $container = new Container();
         $container->addServiceProvider(new FilesystemFlysystemServiceProvider(
-            filesystems: [
-                'local' => $local,
-                'private' => $private,
+            adapters: [
+                'local' => $localAdapter,
+                'private' => $privateAdapter,
             ],
             default: 'local',
         ));
@@ -31,18 +32,23 @@ final class FilesystemFlysystemServiceProviderTest extends TestCase
         /** @var FilesystemRegistry $registry */
         $registry = $container->get(FilesystemRegistry::class);
 
-        $this->assertSame($local, $default);
-        $this->assertSame($local, $registry->getDefault());
-        $this->assertSame($private, $registry->get('private'));
+        $this->assertInstanceOf(FilesystemOperator::class, $default);
+        $this->assertSame($default, $registry->getDefault());
+        $this->assertSame($localAdapter, $registry->getDefaultAdapter());
+        $this->assertSame($privateAdapter, $registry->getAdapter('private'));
+        $this->assertSame([
+            'local' => $localAdapter,
+            'private' => $privateAdapter,
+        ], $registry->getAdapters());
         $this->assertSame($default, $container->get(FilesystemOperator::class));
     }
 
     public function testConstructorRejectsEmptyMap(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('at least one FilesystemOperator');
+        $this->expectExceptionMessage('at least one FilesystemAdapter');
 
-        new FilesystemFlysystemServiceProvider(filesystems: [], default: 'local');
+        new FilesystemFlysystemServiceProvider(adapters: [], default: 'local');
     }
 
     public function testConstructorRejectsUnknownDefault(): void
@@ -51,20 +57,20 @@ final class FilesystemFlysystemServiceProviderTest extends TestCase
         $this->expectExceptionMessage('Default filesystem "uploads"');
 
         new FilesystemFlysystemServiceProvider(
-            filesystems: [
-                'local' => $this->createMock(FilesystemOperator::class),
+            adapters: [
+                'local' => $this->createMock(FilesystemAdapter::class),
             ],
             default: 'uploads',
         );
     }
 
-    public function testConstructorRejectsNonOperatorValues(): void
+    public function testConstructorRejectsNonAdapterValues(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('must be an instance of');
 
         new FilesystemFlysystemServiceProvider(
-            filesystems: [
+            adapters: [
                 'local' => new stdClass(),
             ],
             default: 'local',
