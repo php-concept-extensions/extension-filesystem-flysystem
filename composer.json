@@ -1,0 +1,18 @@
+{
+    "name": "php-concept/extension-filesystem-flysystem",
+    "description": "Concept Filesystem extension — Flysystem operators via named registry and default binding",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Concept\\Extensions\\FilesystemFlysystem\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "league/flysystem": "^3.0",
+        "php-concept/extension-event": "^3.0",
+        "league/container": "^5.1",
+        "psr/event-dispatcher": "^1.0"
+    }
+}
